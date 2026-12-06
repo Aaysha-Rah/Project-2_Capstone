@@ -24,40 +24,26 @@ function Books({ books }) {
         onChange={e => setSearch(e.target.value)}
       />
 
-      {filteredBooks.length === 0 && (
-        <p>No matching books.</p>
-      )}
+      {filteredBooks.length === 0 && <p>No books found.</p>}
 
       {filteredBooks.map(book => (
-        <BookCard key={book.id} book={book} />
+        <article key={book.id}>
+          <h3>
+            <Link to={`/books/${book.id}`}>
+              {book.title}
+            </Link>
+          </h3>
+          <p>{book.creator}</p>
+          <p>{book.category}</p>
+          <p>{book.minutes} minutes</p>
+        </article>
       ))}
     </section>
   );
 }
 
-function BookCard({ book }) {
-  return (
-    <article>
-      <h3>
-        <Link to={`/books/${book.id}`}>
-          {book.title}
-        </Link>
-      </h3>
-
-      <p>{book.creator}</p>
-      <p>{book.category}</p>
-      <p>{book.minutes} minutes</p>
-    </article>
-  );
-}
-
-function ReadingList() {
-  return <h2>My Reading List</h2>;
-}
-
 function BookDetails({ books }) {
   const { id } = useParams();
-
   const book = books.find(book => book.id === id);
 
   if (!book) {
@@ -77,32 +63,90 @@ function BookDetails({ books }) {
       <p>{book.minutes} minutes</p>
       <p>{book.description}</p>
 
-      <Link to="/plan/new">Add Reading Entry</Link>
-      {" "}
+      <Link to="/plan/new">Add Reading Entry</Link>{" "}
       <Link to="/books">Back to Books</Link>
     </section>
   );
 }
 
-function EntryForm() {
+function ReadingList({ entries }) {
+  return (
+    <section>
+      <h2>My Reading List</h2>
+
+      {entries.length === 0 && (
+        <p>No reading entries yet.</p>
+      )}
+
+      {entries.map((entry, index) => (
+        <article key={index}>
+          <h3>{entry.title}</h3>
+          <p>{entry.minutes} planned minutes</p>
+        </article>
+      ))}
+
+      <Link to="/plan/new">Add Reading Entry</Link>
+    </section>
+  );
+}
+
+function EntryForm({ books, onAdd }) {
   const [bookId, setBookId] = useState("");
   const [minutes, setMinutes] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setSuccess("");
+
+    const book = books.find(book => book.id === bookId);
+
+    if (!book) {
+      setError("Please select a book.");
+      return;
+    }
+
+    if (!Number.isInteger(Number(minutes)) || Number(minutes) <= 0) {
+      setError("Please enter valid planned minutes.");
+      return;
+    }
+
+    onAdd({
+      bookId: book.id,
+      title: book.title,
+      minutes: Number(minutes)
+    });
+
+    setError("");
+    setSuccess("Reading entry added successfully.");
+    setBookId("");
+    setMinutes("");
+  }
 
   return (
     <section>
       <h2>Add Reading Entry</h2>
 
-      <form>
+      <form onSubmit={handleSubmit} noValidate>
         <label htmlFor="book">Select a book</label>
+
         <select
           id="book"
           value={bookId}
           onChange={e => setBookId(e.target.value)}
         >
           <option value="">Choose a book</option>
+
+          {books.map(book => (
+            <option key={book.id} value={book.id}>
+              {book.title}
+            </option>
+          ))}
         </select>
 
         <label htmlFor="minutes">Planned minutes</label>
+
         <input
           id="minutes"
           type="number"
@@ -110,8 +154,13 @@ function EntryForm() {
           onChange={e => setMinutes(e.target.value)}
         />
 
+        {error && <p role="alert">{error}</p>}
+        {success && <p role="status">{success}</p>}
+
         <button type="submit">Add Entry</button>
       </form>
+
+      <Link to="/plan">View Reading List</Link>
     </section>
   );
 }
@@ -134,6 +183,10 @@ export default function App() {
       .then(response => response.json())
       .then(data => setBooks(data));
   }, []);
+
+  function addEntry(entry) {
+    setEntries(previous => [...previous, entry]);
+  }
 
   return (
     <main>
@@ -161,12 +214,12 @@ export default function App() {
 
         <Route
           path="/plan"
-          element={<ReadingList />}
+          element={<ReadingList entries={entries} />}
         />
 
         <Route
           path="/plan/new"
-          element={<EntryForm />}
+          element={<EntryForm books={books} onAdd={addEntry} />}
         />
 
         <Route path="*" element={<NotFound />} />
