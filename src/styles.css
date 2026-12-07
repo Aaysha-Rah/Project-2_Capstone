@@ -1,1 +1,171 @@
-/* Write your own responsive styles and focus treatment here. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #faf3e7;
+    color: #30241f;
+    line-height: 1.6;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+h1,
+h2,
+h3 {
+    font-family: Georgia, serif;
+    color: #491d35;
+}
+
+h1 {
+    font-size: 42px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 28px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #491d35;
+    padding: 16px;
+    border-radius: 10px;
+    border-bottom: 4px solid #b58a48;
+}
+
+nav a {
+    color: #faf3e7;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+}
+
+nav a:hover,
+nav a.active {
+    background: #b58a48;
+    color: #30241f;
+}
+
+section {
+    margin-top: 28px;
+}
+
+article {
+    background: #fffcf6;
+    border: 1px solid #d9c4a4;
+    border-left: 5px solid #491d35;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 18px 0;
+    box-shadow: 0 4px 12px #491d3510;
+    transition: transform 0.2s;
+}
+
+article:hover {
+    transform: translateY(-3px);
+}
+
+article h3 {
+    margin-top: 0;
+    font-size: 23px;
+}
+
+article p {
+    margin: 6px 0;
+}
+
+a {
+    color: #491d35;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 14px 0 6px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #9b794b;
+    border-radius: 8px;
+    font-size: 16px;
+    background: #fffcf6;
+    color: #30241f;
+}
+
+form {
+    max-width: 600px;
+    background: #fffcf6;
+    padding: 26px;
+    border: 1px solid #d9c4a4;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #491d35;
+    color: #faf3e7;
+    border: 1px solid #b58a48;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+button:hover {
+    background: #70304f;
+}
+
+[role="alert"] {
+    color: #a32121;
+    font-weight: bold;
+}
+
+[role="status"] {
+    color: #356344;
+    font-weight: bold;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #94651e;
+    outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    nav {
+        gap: 6px;
+    }
+
+    nav a {
+        padding: 8px 10px;
+    }
+
+    article,
+    form {
+        padding: 16px;
+    }
+}
