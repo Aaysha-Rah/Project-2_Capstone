@@ -1,3 +1,4 @@
+
 import "./styles.css";
 import { Routes, Route, NavLink, Link, useParams } from "react-router";
 import { useState, useEffect } from "react";
@@ -177,15 +178,67 @@ function NotFound() {
 export default function App() {
   const [books, setBooks] = useState([]);
   const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    let ignore = false;
+
+    setLoading(true);
+    setError("");
+
     fetch(`${import.meta.env.BASE_URL}data/books.json`)
-      .then(response => response.json())
-      .then(data => setBooks(data));
-  }, []);
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Unable to load books.");
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (!ignore) {
+          setBooks(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setError("Unable to load books.");
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [retry]);
 
   function addEntry(entry) {
     setEntries(previous => [...previous, entry]);
+  }
+
+  function showBookPage(page) {
+    if (loading) {
+      return <p role="status">Loading books...</p>;
+    }
+
+    if (error) {
+      return (
+        <section>
+          <p role="alert">{error}</p>
+
+          <button onClick={() => setRetry(previous => previous + 1)}>
+            Retry
+          </button>
+        </section>
+      );
+    }
+
+    if (books.length === 0) {
+      return <p>No books available.</p>;
+    }
+
+    return page;
   }
 
   return (
@@ -204,12 +257,12 @@ export default function App() {
 
         <Route
           path="/books"
-          element={<Books books={books} />}
+          element={showBookPage(<Books books={books} />)}
         />
 
         <Route
           path="/books/:id"
-          element={<BookDetails books={books} />}
+          element={showBookPage(<BookDetails books={books} />)}
         />
 
         <Route
@@ -219,7 +272,9 @@ export default function App() {
 
         <Route
           path="/plan/new"
-          element={<EntryForm books={books} onAdd={addEntry} />}
+          element={showBookPage(
+            <EntryForm books={books} onAdd={addEntry} />
+          )}
         />
 
         <Route path="*" element={<NotFound />} />
