@@ -34,9 +34,14 @@ function Books({ books }) {
               {book.title}
             </Link>
           </h3>
-          <p>{book.creator}</p>
-          <p>{book.category}</p>
-          <p>{book.minutes} minutes</p>
+
+          <p>{book.creator ?? "Unknown author"}</p>
+          <p>{book.category ?? "Uncategorized"}</p>
+          <p>
+            {book.minutes != null
+              ? `${book.minutes} minutes`
+              : "Duration unavailable"}
+          </p>
         </article>
       ))}
     </section>
@@ -59,10 +64,17 @@ function BookDetails({ books }) {
   return (
     <section>
       <h2>{book.title}</h2>
-      <p>{book.creator}</p>
-      <p>{book.category}</p>
-      <p>{book.minutes} minutes</p>
-      <p>{book.description}</p>
+
+      <p>{book.creator ?? "Unknown author"}</p>
+      <p>{book.category ?? "Uncategorized"}</p>
+
+      <p>
+        {book.minutes != null
+          ? `${book.minutes} minutes`
+          : "Duration unavailable"}
+      </p>
+
+      <p>{book.description ?? "No description available."}</p>
 
       <Link to="/plan/new">Add Reading Entry</Link>{" "}
       <Link to="/books">Back to Books</Link>
