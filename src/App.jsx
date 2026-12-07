@@ -200,7 +200,7 @@ export default function App() {
     setLoading(true);
     setError("");
 
-    fetch(`${import.meta.env.BASE_URL}data/incomplete.json`)
+    fetch(`${import.meta.env.BASE_URL}data/books.json`)
       .then(response => {
         if (!response.ok) {
           throw new Error("Unable to load books.");
